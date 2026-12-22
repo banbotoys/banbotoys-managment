@@ -1,0 +1,89 @@
+---
+// Pestañas Entradas (k="in") y Salidas (k="out"): formulario con varias líneas de producto,
+// justificante después de guardar y lista. La lógica está en src/scripts/app.js.
+import Lista from './Lista.astro';
+interface Props { k: 'in' | 'out' }
+const { k } = Astro.props;
+const sale = k === 'out';
+const campo = '';                       // cada campo es una celda de la rejilla de 2 columnas
+const ancho = 'col-span-full';          // celda a todo el ancho
+---
+<section id={sale ? 'v-salidas' : 'v-entradas'} class="pt-6.5 pb-12 max-sm:pt-4.5 max-sm:pb-7.5" hidden>
+  <h2 class:list={['mb-1.5 text-[clamp(28px,4vw,40px)] max-sm:text-[28px]', sale && 'text-brand']} data-t={sale ? 'h_out' : 'h_in'}>{sale ? 'Salidas' : 'Entradas'}</h2>
+  <p class="mut my-3.5" data-t={sale ? 'p_out' : 'p_in'}>
+    {sale
+      ? 'Cada pedido de venta recibe solo su referencia (BTUA + 4 números). Pon una línea por producto: todos salen con la misma referencia. Si no hay stock suficiente, la salida se registra igual y el stock queda en negativo.'
+      : 'Mercancía que llega al almacén. Cada entrada recibe sola su referencia (SBTUA + 4 números). Pon una línea por producto: todos entran con la misma referencia.'}
+  </p>
+
+  <details class="group mt-3.5" id={`d-${k}`}>
+    <summary
+      class:list={[
+        'inline-flex items-center min-h-11 px-4.5 border-2 font-bold cursor-pointer list-none [&::-webkit-details-marker]:hidden',
+        'group-open:mb-4 group-open:bg-transparent group-open:border-ink group-open:text-ink',
+        sale ? 'bg-brand border-brand text-white' : 'bg-ink border-ink text-bg',
+      ]}
+      data-t={sale ? 'b_new_out' : 'b_new_in'}>{sale ? '+ Nueva salida' : '+ Nueva entrada'}</summary>
+
+    <form id={`f-${k}`} class="grid grid-cols-2 gap-4 max-w-[820px] max-sm:grid-cols-1" novalidate>
+      {sale && (
+        <div class:list={[ancho, 'px-3.5 py-3 bg-soft font-semibold']} id="out-nostock" hidden>
+          <span data-t="n_nostock">No hay stock registrado de ningún producto. Puedes registrar la salida igualmente: el stock quedará en negativo hasta que registres la entrada.</span>{' '}
+          <a href="#entradas" class="text-brand" data-t="n_goin">Ir a Entradas</a>
+        </div>
+      )}
+      <div class={campo}>
+        <label for={`${k}-why`} data-t={sale ? 'l_reason2' : 'l_reason'}>{sale ? 'Motivo *' : 'Motivo'}</label>
+        <select id={`${k}-why`}></select>
+      </div>
+      <div class={campo}>
+        <label data-t="l_ref">Referencia</label>
+        <div class="refbox" id={`${k}-ref`}></div>
+      </div>
+
+      <div class:list={[ancho, 'nobox']} id={`${k}-lined`}>
+        <label data-t="l_prods">Productos de esta referencia</label>
+        <div class="rowhead"><span data-t="l_prod">Producto</span><span class="hbox" data-t="l_boxes">Cajas</span><span data-t="l_units">Unidades</span><span></span></div>
+        <div id={`${k}-rows`}></div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="ghost" id={`${k}-add`} data-t="b_add">+ Añadir otro producto</button>
+          <span class="mut" id={`${k}-sum`}></span>
+        </div>
+      </div>
+
+      {sale ? (
+        <Fragment>
+          <div class={campo}><label for="out-party" data-t="l_to">Cliente / destino *</label><input id="out-party" list="dl-cli" autocomplete="off" required /></div>
+          <div class={campo}><label for="out-phone" data-t="l_phone">Teléfono del cliente (opcional)</label><input id="out-phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+380 …" /></div>
+          <div class={campo}><label for="out-dest" data-t="l_dest">Punto de entrega (opcional)</label><input id="out-dest" autocomplete="off" placeholder="Nova Poshta, ciudad, oficina" data-tp="ph_dest" /></div>
+          <div class={campo}><label for="out-doc" data-t="l_doc2">Nº documento externo (opcional)</label><input id="out-doc" placeholder="Marketplace / factura" data-tp="ph_ext" /></div>
+          <div class={campo}>
+            <label for="out-car" data-t="l_car">Empresa de transporte (opcional)</label>
+            <select id="out-car"></select>
+            <input id="out-car-o" class="mt-1.5" placeholder="Nombre de la empresa" data-tp="ph_car" aria-label="Nombre de la empresa" hidden />
+          </div>
+          <div class={campo}><label for="out-track" data-t="l_track">Nº de tracking (opcional)</label><input id="out-track" autocomplete="off" autocapitalize="characters" spellcheck="false" /></div>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <div class={campo}><label for="in-party" data-t="l_from">Proveedor / origen</label><input id="in-party" placeholder="Banbotoys España" /></div>
+          <div class={campo}><label for="in-doc" data-t="l_doc">Nº documento (opcional)</label><input id="in-doc" placeholder="BT26058 / albarán" /></div>
+        </Fragment>
+      )}
+      <div class={campo}>
+        <label for={`${k}-date`} data-t="l_date">Fecha (opcional)</label>
+        <input id={`${k}-date`} type="date" />
+        <div class="mut" data-t="n_date">Vacía: se guarda la fecha y hora de ahora.</div>
+      </div>
+      <div class={campo}><label for={`${k}-note`} data-t="l_note">Nota</label><input id={`${k}-note`} /></div>
+
+      <div class={ancho}>
+        <div class="err mb-2.5 empty:hidden" id={`${k}-err`} role="alert"></div>
+        <button type="submit" class:list={['max-sm:w-full max-sm:min-h-13', sale && 'red']} data-t={sale ? 'b_out' : 'b_in'}>{sale ? 'Registrar salida' : 'Registrar entrada'}</button>
+      </div>
+    </form>
+  </details>
+
+  <div class="receipt" id={`${k}-ok`} hidden></div>
+  <Lista k={k} />
+</section>

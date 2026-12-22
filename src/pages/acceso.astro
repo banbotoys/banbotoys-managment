@@ -1,0 +1,38 @@
+---
+// Lo que ve quien abre la dirección sin una clave válida. No enseña ningún dato.
+import '../styles/global.css';
+const { problema } = Astro.locals;
+Astro.response.status = problema ? 503 : 403;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Stock Banbo UA</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main class="mx-auto max-w-[560px] px-5 pt-5 border-t-[10px] border-brand">
+      <h1 class="text-[clamp(32px,6vw,52px)]">Stock Banbo UA</h1>
+      {problema ? (
+        <Fragment>
+          <p class="mt-6 px-4 py-3 bg-brand text-white font-semibold">La app no puede conectar con la base de datos.</p>
+          <p class="mut mt-4">
+            {problema === 'config'
+              ? 'Faltan las variables SUPABASE_URL y SUPABASE_SECRET_KEY en Vercel (Settings → Environment Variables). Después hay que volver a desplegar.'
+              : 'Comprueba en Supabase que el proyecto está activo y que se ejecutó el archivo 01_esquema.sql. Prueba otra vez en un minuto.'}
+          </p>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <p class="mt-6 text-lg font-bold">Esta página necesita un enlace de acceso.</p>
+          <p class="mut mt-2">Abre el enlace que te enviaron. Si no funciona, pide uno nuevo.</p>
+          <p class="mt-6 text-lg font-bold" lang="uk">Для цієї сторінки потрібне посилання доступу.</p>
+          <p class="mut mt-2" lang="uk">Відкрийте посилання, яке вам надіслали. Якщо воно не працює, попросіть нове.</p>
+        </Fragment>
+      )}
+    </main>
+  </body>
+</html>

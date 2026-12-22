@@ -1,0 +1,44 @@
+---
+// Pestaña Productos: alta / edición, importación pegando desde Excel y catálogo.
+---
+<section id="v-productos" class="pt-6.5 pb-12 max-sm:pt-4.5 max-sm:pb-7.5" hidden>
+  <h2 class="mb-1.5 text-[clamp(28px,4vw,40px)] max-sm:text-[28px]" data-t="h_prod">Productos</h2>
+  <p class="mut my-3.5" data-t="p_prod">El SKU es único. Si guardas un SKU que ya existe, se actualizan sus datos (el stock no cambia). Hace falta al menos una descripción.</p>
+
+  <form id="f-prod" class="grid grid-cols-2 gap-4 max-w-[820px] max-sm:grid-cols-1" novalidate>
+    <div><label for="p-sku">SKU *</label><input id="p-sku" required /></div>
+    <div><label for="p-line" data-t="c_line">Categoría</label><input id="p-line" list="dl-line" placeholder="Sockers 20 / Bus / Minix…" /></div>
+    <div><label for="p-es" data-t="l_name_es">Descripción en español</label><input id="p-es" /></div>
+    <div><label for="p-uk" data-t="l_name_uk">Descripción en ucraniano</label><input id="p-uk" /></div>
+    <div><label for="p-upb" data-t="l_upb">Unidades por caja</label><input id="p-upb" type="number" min="0" step="1" inputmode="numeric" /></div>
+    <div><label for="p-min" data-t="l_min">Stock mínimo (aviso)</label><input id="p-min" type="number" min="0" step="1" inputmode="numeric" /></div>
+    <div class="col-span-full flex flex-wrap items-center gap-3">
+      <button type="submit" class="max-sm:w-full max-sm:min-h-13" data-t="b_save">Guardar producto</button>
+      <span class="err empty:hidden" id="p-err"></span>
+    </div>
+  </form>
+
+  <details class="max-w-[820px] mt-5.5">
+    <summary class="flex items-center min-h-11 font-bold cursor-pointer" data-t="imp_t">Importar varios productos (pegar desde Excel)</summary>
+    <p class="mut my-3.5" data-t="imp_p">Una fila por producto, columnas en este orden: SKU · Descripción en español · Descripción en ucraniano · Categoría · Uds/caja · Mínimo. Separadas por tabulador (copiar de Excel) o por «;».</p>
+    <textarea id="imp" rows="6" placeholder="83781&#9;Cristiano Ronaldo · Portugal · Sockers 20 cm&#9;Роналду сокерс&#9;Socker 20&#9;25&#9;10"></textarea>
+    <p class="my-4 flex flex-wrap items-center gap-3"><button id="imp-go" type="button" data-t="imp_b">Importar</button><span class="mut" id="imp-msg"></span></p>
+  </details>
+
+  <div class="overflow-x-auto mt-5.5">
+    <table class="cards" id="t-prod">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th data-t="c_es">Español</th>
+          <th data-t="c_uk">Ucraniano</th>
+          <th data-t="c_line">Categoría</th>
+          <th class="n" data-t="c_upb">Uds/caja</th>
+          <th class="n" data-t="c_min">Mín.</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>

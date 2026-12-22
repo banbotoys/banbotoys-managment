@@ -1,0 +1,39 @@
+---
+// Cabecera: título, idioma, aviso y pestañas (en el móvil, las pestañas son una barra fija abajo).
+interface Props { usuario: string }
+const { usuario } = Astro.props;
+const pestanas = [
+  { href: '#stock', t: 't_stock', txt: 'Stock', d: ['M3 7l9-4 9 4v10l-9 4-9-4z', 'M3 7l9 4 9-4M12 11v10'] },
+  { href: '#entradas', t: 't_in', txt: 'Entradas', d: ['M12 3v12M7 10l5 5 5-5M4 20h16'] },
+  { href: '#salidas', t: 't_out', txt: 'Salidas', d: ['M12 21V9M7 14l5-5 5 5M4 4h16'] },
+  { href: '#historial', t: 't_hist', txt: 'Historial', d: ['M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01'] },
+  { href: '#productos', t: 't_prod', txt: 'Productos', d: ['M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'] },
+];
+---
+<header class="mx-auto max-w-[1240px] px-5 border-t-[10px] border-brand max-sm:px-3.5 max-sm:border-t-[6px]">
+  <div class="flex flex-wrap items-end justify-between gap-3 max-sm:items-center">
+    <div>
+      <h1 class="text-[clamp(32px,6vw,52px)] max-sm:text-[26px]">Stock Banbo UA</h1>
+      <div class="mut max-sm:hidden" data-t="sub">Entradas, salidas y referencia automática en cada movimiento</div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <span class="mut max-sm:hidden" id="whoami">{usuario}</span>
+      <span class="flex gap-1">
+        <button type="button" class="ghost mini aria-pressed:border-brand" id="l-es" aria-pressed="true">ES</button>
+        <button type="button" class="ghost mini aria-pressed:border-brand" id="l-uk" aria-pressed="false">УКР</button>
+      </span>
+      <form method="post" action="/salir" class="max-sm:hidden">
+        <button class="ghost mini" data-t="b_exit" title="Olvidar el acceso en este dispositivo">Salir</button>
+      </form>
+    </div>
+  </div>
+  <div id="banner" class="mt-3.5 px-4 py-3 bg-brand text-white font-semibold" role="status" hidden></div>
+  <nav class="flex mt-4.5 border-b-[3px] border-ink overflow-x-auto max-sm:fixed max-sm:z-20 max-sm:inset-x-0 max-sm:bottom-0 max-sm:m-0 max-sm:grid max-sm:grid-cols-5 max-sm:overflow-visible max-sm:bg-bg max-sm:border-b-0 max-sm:border-t-[3px]">
+    {pestanas.map((p) => (
+      <a href={p.href} class="tab">
+        <svg viewBox="0 0 24 24" aria-hidden="true">{p.d.map((d) => <path d={d} />)}</svg>
+        <span data-t={p.t}>{p.txt}</span>
+      </a>
+    ))}
+  </nav>
+</header>

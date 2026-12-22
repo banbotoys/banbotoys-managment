@@ -1,0 +1,38 @@
+---
+// Lista de movimientos con buscador, fechas y exportación. Se usa 3 veces: entradas, salidas y todo.
+interface Props { k: 'in' | 'out' | 'all'; class?: string }
+const { k, class: clase = 'mt-6.5' } = Astro.props;
+---
+<div class={clase} data-list={k}>
+  <div class="flex flex-wrap gap-2.5 mb-3.5">
+    <input type="search" class="q flex-[1_1_200px] max-sm:basis-full" placeholder="Buscar referencia, SKU, cliente…" data-tp="ph_hist" />
+    <input type="date" class="from flex-[1_1_200px] max-sm:basis-[130px]" aria-label="Desde" />
+    <input type="date" class="to flex-[1_1_200px] max-sm:basis-[130px]" aria-label="Hasta" />
+  </div>
+  <div class="flex flex-wrap items-center gap-2.5 mb-3.5">
+    <span class="mut count flex-auto"></span>
+    <button type="button" class="ghost csv flex-none" data-t="b_csv">Exportar CSV</button>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="cards">
+      <thead>
+        <tr>
+          <th data-t="c_ref">Referencia</th>
+          <th data-t="c_date">Fecha</th>
+          {k === 'all' && <th data-t="c_type">Tipo</th>}
+          <th data-t="c_prod">Producto</th>
+          <th class="n" data-t="c_qty">Cant.</th>
+          {k === 'in' && <th data-t="c_from">Proveedor / origen</th>}
+          {k === 'out' && <th data-t="c_to">Cliente / destino</th>}
+          {k === 'out' && <th data-t="c_ship">Envío</th>}
+          {k === 'all' && <th data-t="c_party">Cliente / origen</th>}
+          <th data-t="c_reason">Motivo</th>
+          <th data-t="c_user">Usuario</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="empty p-7 bg-soft text-center" hidden data-t="e_hist">No hay movimientos con estos filtros.</div>
+</div>
